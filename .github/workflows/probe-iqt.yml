@@ -1,0 +1,39 @@
+name: probe Intel Qt startup
+
+on:
+  push:
+    branches:
+      - "probe/iqt-*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: probe-iqt-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    name: probe macos-26-intel Qt
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - name: Install localdive and Qt
+        run: |
+          uv sync --frozen --extra macos --extra ui
+          uv venv --python 3.13 "$RUNNER_TEMP/iqt-qt"
+          uv pip install --python "$RUNNER_TEMP/iqt-qt/bin/python" "PySide6>=6.7"
+      - name: Probe Qt windows
+        run: bash .github/probes/iqt/probe.sh
+      - name: Upload probe evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: iqt-macos-26-intel-${{ github.run_attempt }}
+          path: artifacts/iqt/
+          if-no-files-found: error
