@@ -19,10 +19,12 @@ from PySide6.QtGui import (
     QCloseEvent,
     QColor,
     QFont,
+    QIcon,
     QKeySequence,
     QMouseEvent,
     QPainter,
     QPaintEvent,
+    QPixmap,
     QWindow,
 )
 from PySide6.QtWidgets import (
@@ -517,6 +519,9 @@ def main() -> None:
     parser.add_argument("--follow", action="store_true", help="end when stdin is closed")
     options = parser.parse_args()
     app = QApplication(sys.argv[:1])
+    icon = QPixmap(32, 32)
+    icon.fill(QColor("#1d4ed8"))
+    app.setWindowIcon(QIcon(icon))
     app.setApplicationName(options.title)
     window = Window(options.state_file, options.lang, options.title)
     app.installEventFilter(window.presses)

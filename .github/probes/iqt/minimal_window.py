@@ -5,12 +5,16 @@ import sys
 from pathlib import Path
 
 from PySide6.QtCore import QTimer
+from PySide6.QtGui import QColor, QIcon, QPixmap
 from PySide6.QtWidgets import QApplication, QWidget
 
 
 def main() -> None:
     state_file = Path(sys.argv[1])
     app = QApplication(sys.argv[:1])
+    icon = QPixmap(32, 32)
+    icon.fill(QColor("#1d4ed8"))
+    app.setWindowIcon(QIcon(icon))
     window = QWidget()
     window.setWindowTitle("IQT minimal window")
     window.resize(480, 320)
